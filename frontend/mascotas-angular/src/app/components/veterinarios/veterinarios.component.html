@@ -1,0 +1,111 @@
+<header class="topbar">
+  <div>
+    <h1>CRUD de Veterinarios</h1>
+    <span>Sesión iniciada como: {{ authService.getUsername() }}</span>
+    <nav class="menu">
+      <a routerLink="/mascotas" routerLinkActive="active">Mascotas</a>
+      <a routerLink="/veterinarios" routerLinkActive="active">Veterinarios</a>
+      <a routerLink="/citas" routerLinkActive="active">Citas</a>
+    </nav>
+  </div>
+
+  <button type="button" class="secondary" (click)="logout()">Cerrar sesión</button>
+</header>
+
+<main class="container">
+  <section class="panel form-panel">
+    <h2>{{ editingId === null ? 'Agregar veterinario' : 'Actualizar veterinario' }}</h2>
+
+    <form (ngSubmit)="save()" #veterinarioForm="ngForm">
+      <label for="nombre">Nombre</label>
+      <input
+        id="nombre"
+        name="nombre"
+        type="text"
+        [(ngModel)]="form.nombre"
+        required
+        maxlength="80"
+      >
+
+      <label for="especialidad">Especialidad</label>
+      <input
+        id="especialidad"
+        name="especialidad"
+        type="text"
+        [(ngModel)]="form.especialidad"
+        required
+        maxlength="80"
+      >
+
+      <label for="telefono">Teléfono</label>
+      <input
+        id="telefono"
+        name="telefono"
+        type="text"
+        [(ngModel)]="form.telefono"
+        maxlength="30"
+      >
+
+      <label for="correo">Correo</label>
+      <input
+        id="correo"
+        name="correo"
+        type="email"
+        [(ngModel)]="form.correo"
+        maxlength="100"
+      >
+
+      <div class="actions">
+        <button type="submit" [disabled]="saving || veterinarioForm.invalid">
+          {{ saving ? 'Guardando...' : (editingId === null ? 'Guardar' : 'Actualizar') }}
+        </button>
+
+        <button type="button" class="secondary" *ngIf="editingId !== null" (click)="cancelEdit()">
+          Cancelar
+        </button>
+      </div>
+    </form>
+
+    <p class="success" *ngIf="successMessage">{{ successMessage }}</p>
+    <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+  </section>
+
+  <section class="panel list-panel">
+    <div class="list-header">
+      <h2>Listado</h2>
+      <button type="button" class="secondary" (click)="loadVeterinarios()">Recargar</button>
+    </div>
+
+    <p *ngIf="loading">Cargando veterinarios...</p>
+
+    <div class="table-wrapper" *ngIf="!loading && veterinarios.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Especialidad</th>
+            <th>Teléfono</th>
+            <th>Correo</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let veterinario of veterinarios">
+            <td>{{ veterinario.id }}</td>
+            <td>{{ veterinario.nombre }}</td>
+            <td>{{ veterinario.especialidad }}</td>
+            <td>{{ veterinario.telefono }}</td>
+            <td>{{ veterinario.correo }}</td>
+            <td class="row-actions">
+              <button type="button" class="small" (click)="edit(veterinario)">Editar</button>
+              <button type="button" class="small danger" (click)="delete(veterinario.id)">Eliminar</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="empty" *ngIf="!loading && veterinarios.length === 0">No hay veterinarios registrados.</p>
+  </section>
+</main>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Citas - Listado</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+</head>
+<body>
+<div class="container">
+    <h1>Ejemplo de App MONOLITICA</h1>
+    <h2>Listado Citas</h2>
+
+    <div class="mb-3">
+        <a th:href="@{/mascotas}" class="btn btn-outline-primary">Mascotas</a>
+        <a th:href="@{/veterinarios}" class="btn btn-outline-primary">Veterinarios</a>
+        <a th:href="@{/citas}" class="btn btn-outline-primary">Citas</a>
+    </div>
+
+    <a th:href="@{/citas/agregar}"
+       class="btn btn-success">Nueva cita</a>
+
+    <table class="table">
+        <thead>
+            <th>id</th>
+            <th>Mascota</th>
+            <th>Veterinario</th>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Motivo</th>
+            <th>Acciones</th>
+        </thead>
+        <tbody>
+            <tr th:each="cita : ${citas}">
+                <td th:text="${cita.id}"></td>
+                <td>
+                    <span th:each="mascota : ${mascotas}" th:if="${mascota.id == cita.mascotaId}" th:text="${mascota.nombre}"></span>
+                </td>
+                <td>
+                    <span th:each="veterinario : ${veterinarios}" th:if="${veterinario.id == cita.veterinarioId}" th:text="${veterinario.nombre}"></span>
+                </td>
+                <td th:text="${cita.fecha}"></td>
+                <td th:text="${cita.hora}"></td>
+                <td th:text="${cita.motivo}"></td>
+                <td>
+                    <a th:href="@{/citas/actualizar/{id}(id=${cita.id})}"
+                       class="btn btn-primary">Actualizar</a>
+                    <a th:href="@{/citas/eliminar/{id}(id=${cita.id})}"
+                       class="btn btn-danger">Eliminar</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

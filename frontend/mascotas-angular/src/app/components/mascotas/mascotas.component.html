@@ -1,0 +1,100 @@
+<header class="topbar">
+  <div>
+    <h1>CRUD de Mascotas</h1>
+    <span>Sesión iniciada como: {{ authService.getUsername() }}</span>
+    <nav class="menu">
+      <a routerLink="/mascotas" routerLinkActive="active">Mascotas</a>
+      <a routerLink="/veterinarios" routerLinkActive="active">Veterinarios</a>
+      <a routerLink="/citas" routerLinkActive="active">Citas</a>
+    </nav>
+  </div>
+
+  <button type="button" class="secondary" (click)="logout()">Cerrar sesión</button>
+</header>
+
+<main class="container">
+  <section class="panel form-panel">
+    <h2>{{ editingId === null ? 'Agregar mascota' : 'Actualizar mascota' }}</h2>
+
+    <form (ngSubmit)="save()" #mascotaForm="ngForm">
+      <label for="nombre">Nombre</label>
+      <input
+        id="nombre"
+        name="nombre"
+        type="text"
+        [(ngModel)]="form.nombre"
+        required
+        maxlength="80"
+      >
+
+      <label for="edad">Edad</label>
+      <input
+        id="edad"
+        name="edad"
+        type="number"
+        [(ngModel)]="form.edad"
+        min="0"
+        required
+      >
+
+      <label for="observaciones">Observaciones</label>
+      <textarea
+        id="observaciones"
+        name="observaciones"
+        rows="4"
+        [(ngModel)]="form.observaciones"
+        maxlength="250"
+      ></textarea>
+
+      <div class="actions">
+        <button type="submit" [disabled]="saving || mascotaForm.invalid">
+          {{ saving ? 'Guardando...' : (editingId === null ? 'Guardar' : 'Actualizar') }}
+        </button>
+
+        <button type="button" class="secondary" *ngIf="editingId !== null" (click)="cancelEdit()">
+          Cancelar
+        </button>
+      </div>
+    </form>
+
+    <p class="success" *ngIf="successMessage">{{ successMessage }}</p>
+    <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+  </section>
+
+  <section class="panel list-panel">
+    <div class="list-header">
+      <h2>Listado</h2>
+      <button type="button" class="secondary" (click)="loadMascotas()">Recargar</button>
+    </div>
+
+    <p *ngIf="loading">Cargando mascotas...</p>
+
+    <div class="table-wrapper" *ngIf="!loading && mascotas.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Edad</th>
+            <th>Observaciones</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let mascota of mascotas">
+            <td>{{ mascota.id }}</td>
+            <td>{{ mascota.nombre }}</td>
+            <td>{{ mascota.edad }}</td>
+            <td>{{ mascota.observaciones }}</td>
+            <td class="row-actions">
+              <button type="button" class="small" (click)="edit(mascota)">Editar</button>
+              <button type="button" class="small danger" (click)="delete(mascota.id)">Eliminar</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="empty" *ngIf="!loading && mascotas.length === 0">No hay mascotas registradas.</p>
+  </section>
+</main>

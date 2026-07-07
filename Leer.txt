@@ -1,0 +1,25 @@
+usuario: admin
+contraseña: admin123
+
+usuario: usuario
+contraseña: usuario123
+
+
+./mvnw spring-boot:run
+
+http://localhost:8085
+
+Swagger
+
+http://localhost:8085/swagger-ui.html
+
+FrontEnd con Angular
+
+bash
+
+cd frontend/mascotas-angular
+npm install
+npm start
+
+
+http://localhost:4200

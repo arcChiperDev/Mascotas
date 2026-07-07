@@ -1,0 +1,129 @@
+<header class="topbar">
+  <div>
+    <h1>CRUD de Citas</h1>
+    <span>Sesión iniciada como: {{ authService.getUsername() }}</span>
+    <nav class="menu">
+      <a routerLink="/mascotas" routerLinkActive="active">Mascotas</a>
+      <a routerLink="/veterinarios" routerLinkActive="active">Veterinarios</a>
+      <a routerLink="/citas" routerLinkActive="active">Citas</a>
+    </nav>
+  </div>
+
+  <button type="button" class="secondary" (click)="logout()">Cerrar sesión</button>
+</header>
+
+<main class="container">
+  <section class="panel form-panel">
+    <h2>{{ editingId === null ? 'Agregar cita' : 'Actualizar cita' }}</h2>
+
+    <form (ngSubmit)="save()" #citaForm="ngForm">
+      <label for="mascotaId">Mascota</label>
+      <select
+        id="mascotaId"
+        name="mascotaId"
+        [(ngModel)]="form.mascotaId"
+        required
+      >
+        <option [ngValue]="0">Seleccione una mascota</option>
+        <option *ngFor="let mascota of mascotas" [ngValue]="mascota.id">
+          {{ mascota.nombre }}
+        </option>
+      </select>
+
+      <label for="veterinarioId">Veterinario</label>
+      <select
+        id="veterinarioId"
+        name="veterinarioId"
+        [(ngModel)]="form.veterinarioId"
+        required
+      >
+        <option [ngValue]="0">Seleccione un veterinario</option>
+        <option *ngFor="let veterinario of veterinarios" [ngValue]="veterinario.id">
+          {{ veterinario.nombre }} - {{ veterinario.especialidad }}
+        </option>
+      </select>
+
+      <label for="fecha">Fecha</label>
+      <input
+        id="fecha"
+        name="fecha"
+        type="date"
+        [(ngModel)]="form.fecha"
+        required
+      >
+
+      <label for="hora">Hora</label>
+      <input
+        id="hora"
+        name="hora"
+        type="time"
+        [(ngModel)]="form.hora"
+        required
+      >
+
+      <label for="motivo">Motivo</label>
+      <textarea
+        id="motivo"
+        name="motivo"
+        rows="4"
+        [(ngModel)]="form.motivo"
+        required
+        maxlength="250"
+      ></textarea>
+
+      <div class="actions">
+        <button type="submit" [disabled]="saving || citaForm.invalid">
+          {{ saving ? 'Guardando...' : (editingId === null ? 'Guardar' : 'Actualizar') }}
+        </button>
+
+        <button type="button" class="secondary" *ngIf="editingId !== null" (click)="cancelEdit()">
+          Cancelar
+        </button>
+      </div>
+    </form>
+
+    <p class="success" *ngIf="successMessage">{{ successMessage }}</p>
+    <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+  </section>
+
+  <section class="panel list-panel">
+    <div class="list-header">
+      <h2>Listado</h2>
+      <button type="button" class="secondary" (click)="loadCitas()">Recargar</button>
+    </div>
+
+    <p *ngIf="loading">Cargando citas...</p>
+
+    <div class="table-wrapper" *ngIf="!loading && citas.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Mascota</th>
+            <th>Veterinario</th>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Motivo</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cita of citas">
+            <td>{{ cita.id }}</td>
+            <td>{{ getNombreMascota(cita.mascotaId) }}</td>
+            <td>{{ getNombreVeterinario(cita.veterinarioId) }}</td>
+            <td>{{ cita.fecha }}</td>
+            <td>{{ cita.hora }}</td>
+            <td>{{ cita.motivo }}</td>
+            <td class="row-actions">
+              <button type="button" class="small" (click)="edit(cita)">Editar</button>
+              <button type="button" class="small danger" (click)="delete(cita.id)">Eliminar</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="empty" *ngIf="!loading && citas.length === 0">No hay citas registradas.</p>
+  </section>
+</main>
